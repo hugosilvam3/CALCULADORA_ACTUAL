@@ -2,9 +2,11 @@ import { useEffect, useState, useMemo } from "react";
 import { fetchMaestrias } from "../lib/api";
 import CalculadoraWidget from "../components/CalculadoraWidget";
 import MaestriaCard from "../components/MaestriaCard";
+import SomosEvolucion from "../components/SomosEvolucion";
 import { Input } from "../components/ui/input";
 import { Search, Award, Users, BookOpenCheck, Sparkles, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 
 const STATS = [
     { icon: Award, label: "Acreditada CACES", value: "Categoría B" },
@@ -86,10 +88,20 @@ export default function Home() {
                     </div>
 
                     <div className="lg:justify-self-end w-full">
-                        <CalculadoraWidget maestrias={maestrias} />
+                        {/* ================================================ */}
+                        {/*  CALCULADORA — comenta esta línea o pon          */}
+                        {/*  `enabled: false` en calculadora.config.js       */}
+                        {/*  para ocultarla sin afectar nada más.            */}
+                        {/* ================================================ */}
+                        {CALCULADORA_CONFIG.enabled && (
+                            <CalculadoraWidget maestrias={maestrias} />
+                        )}
                     </div>
                 </div>
             </section>
+
+            {/* SOMOS EVOLUCIÓN */}
+            <SomosEvolucion />
 
             {/* STAT RIBBON */}
             <section className="border-y border-slate-200 bg-white">

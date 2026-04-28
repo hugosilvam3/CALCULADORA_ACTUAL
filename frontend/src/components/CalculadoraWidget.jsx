@@ -21,22 +21,30 @@ import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { formatUSD } from "../lib/api";
 import { Link } from "react-router-dom";
+import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 
-const MIN_CUOTAS = 2;
-const MAX_CUOTAS = 24;
-const DESCUENTOS = [
-    { value: 7, label: "7%" },
-    { value: 15, label: "15%" },
-    { value: 25, label: "25%" },
-];
+const CFG = CALCULADORA_CONFIG;
+const MIN_CUOTAS = CFG.diferido.minCuotas;
+const MAX_CUOTAS = CFG.diferido.maxCuotas;
+const DESCUENTOS = CFG.contado.descuentosRapidos.map((v) => ({
+    value: v,
+    label: `${v}%`,
+}));
 
 export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) {
+    // Determina modalidad inicial respetando config (si una está deshabilitada, usa la otra)
+    const initialModalidad = CFG.modalidades[CFG.modalidadDefault]
+        ? CFG.modalidadDefault
+        : CFG.modalidades.diferido
+        ? "diferido"
+        : "contado";
+
     const [selectedPk, setSelectedPk] = useState("");
-    const [modalidad, setModalidad] = useState("diferido"); // 'diferido' | 'contado'
+    const [modalidad, setModalidad] = useState(initialModalidad);
     const [cuotaInicial, setCuotaInicial] = useState(0);
-    const [plazo, setPlazo] = useState(12);
+    const [plazo, setPlazo] = useState(CFG.diferido.plazoDefault);
     const [aplicarDescuento, setAplicarDescuento] = useState(false);
-    const [descuento, setDescuento] = useState(7);
+    const [descuento, setDescuento] = useState(CFG.contado.descuentoDefault);
 
     const selected = useMemo(
         () => maestrias.find((m) => String(m.pk) === String(selectedPk)),
@@ -53,9 +61,11 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     }, [maestrias, selectedPk]);
 
     useEffect(() => {
-        // Sugerencia: 20% de cuota inicial por defecto al cambiar de maestría
+        // Sugerencia: % configurable de cuota inicial al cambiar de maestría
         if (valorPrograma) {
-            setCuotaInicial(Math.round(valorPrograma * 0.2));
+            setCuotaInicial(
+                Math.round(valorPrograma * (CFG.diferido.porcentajeInicialSugerido / 100))
+            );
         }
     }, [valorPrograma]);
 
@@ -68,6 +78,9 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     const descuentoActivo = modalidad === "contado" && aplicarDescuento ? descuento : 0;
     const ahorroContado = valorPrograma * (descuentoActivo / 100);
     const totalContado = valorPrograma - ahorroContado;
+
+    // Si la calculadora está deshabilitada en config, no renderiza nada.
+    if (!CFG.enabled) return null;
 
     const isHero = variant === "hero";
 
@@ -146,33 +159,35 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
 
                 <div>
                     <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
-                        Forma de pago
+                        {CFG.textos.labelFormaPago}
                     </Label>
                     <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
                         {[
-                            { id: "diferido", label: "Diferido", icon: Wallet },
-                            { id: "contado", label: "Contado", icon: Banknote },
-                        ].map((m) => {
-                            const Icon = m.icon;
-                            const active = modalidad === m.id;
-                            return (
-                                <button
-                                    key={m.id}
-                                    type="button"
-                                    data-testid={`calc-modalidad-${m.id}`}
-                                    onClick={() => setModalidad(m.id)}
-                                    className={
-                                        "h-10 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition-all " +
-                                        (active
-                                            ? "bg-white text-unemi-blue-primary shadow-sm"
-                                            : "text-slate-500 hover:text-unemi-blue-primary")
-                                    }
-                                >
-                                    <Icon className="w-4 h-4" />
-                                    {m.label}
-                                </button>
-                            );
-                        })}
+                            { id: "diferido", label: CFG.textos.labelDiferido, icon: Wallet },
+                            { id: "contado", label: CFG.textos.labelContado, icon: Banknote },
+                        ]
+                            .filter((m) => CFG.modalidades[m.id])
+                            .map((m) => {
+                                const Icon = m.icon;
+                                const active = modalidad === m.id;
+                                return (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        data-testid={`calc-modalidad-${m.id}`}
+                                        onClick={() => setModalidad(m.id)}
+                                        className={
+                                            "h-10 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition-all " +
+                                            (active
+                                                ? "bg-white text-unemi-blue-primary shadow-sm"
+                                                : "text-slate-500 hover:text-unemi-blue-primary")
+                                        }
+                                    >
+                                        <Icon className="w-4 h-4" />
+                                        {m.label}
+                                    </button>
+                                );
+                            })}
                     </div>
                 </div>
 
@@ -239,13 +254,13 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                     </>
                 )}
 
-                {modalidad === "contado" && (
+                {modalidad === "contado" && CFG.contado.permitirDescuento && (
                     <div className="space-y-4">
                         <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
                             <div className="flex items-center gap-2">
                                 <Tag className="w-4 h-4 text-unemi-orange-primary" />
                                 <Label className="text-sm font-semibold text-unemi-blue-dark">
-                                    Aplicar descuento
+                                    {CFG.textos.labelAplicarDescuento}
                                 </Label>
                             </div>
                             <Switch
@@ -257,7 +272,7 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                         {aplicarDescuento && (
                             <div className="animate-fade-in">
                                 <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
-                                    Porcentaje
+                                    {CFG.textos.labelPorcentaje}
                                 </Label>
                                 <div className="flex gap-2 flex-wrap">
                                     {DESCUENTOS.map((d) => (
@@ -276,25 +291,27 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                                             {d.label}
                                         </button>
                                     ))}
-                                    <div className="flex items-center gap-1 px-3 h-10 rounded-full border border-slate-200 bg-white">
-                                        <Input
-                                            data-testid="calc-descuento-custom"
-                                            type="number"
-                                            min={0}
-                                            max={100}
-                                            value={descuento}
-                                            onChange={(e) =>
-                                                setDescuento(
-                                                    Math.min(
-                                                        100,
-                                                        Math.max(0, Number(e.target.value || 0))
+                                    {CFG.contado.permitirDescuentoPersonalizado && (
+                                        <div className="flex items-center gap-1 px-3 h-10 rounded-full border border-slate-200 bg-white">
+                                            <Input
+                                                data-testid="calc-descuento-custom"
+                                                type="number"
+                                                min={0}
+                                                max={100}
+                                                value={descuento}
+                                                onChange={(e) =>
+                                                    setDescuento(
+                                                        Math.min(
+                                                            100,
+                                                            Math.max(0, Number(e.target.value || 0))
+                                                        )
                                                     )
-                                                )
-                                            }
-                                            className="h-7 w-14 border-0 bg-transparent p-0 text-center font-bold text-unemi-blue-primary tabular-nums focus-visible:ring-0"
-                                        />
-                                        <span className="text-sm font-bold text-unemi-blue-primary">%</span>
-                                    </div>
+                                                }
+                                                className="h-7 w-14 border-0 bg-transparent p-0 text-center font-bold text-unemi-blue-primary tabular-nums focus-visible:ring-0"
+                                            />
+                                            <span className="text-sm font-bold text-unemi-blue-primary">%</span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}

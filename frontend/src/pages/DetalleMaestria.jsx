@@ -19,6 +19,7 @@ import {
     AccordionTrigger,
 } from "../components/ui/accordion";
 import CalculadoraWidget from "../components/CalculadoraWidget";
+import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 
 const PLAN_DEMO = [
     {
@@ -185,7 +186,7 @@ export default function DetalleMaestria() {
 
             {/* PLAN DE ESTUDIOS + CALCULADORA */}
             <section className="max-w-7xl mx-auto px-6 md:px-10 pb-20 grid lg:grid-cols-5 gap-10">
-                <div className="lg:col-span-3">
+                <div className={CALCULADORA_CONFIG.enabled ? "lg:col-span-3" : "lg:col-span-5"}>
                     <p className="text-xs uppercase tracking-[0.22em] font-bold text-unemi-orange-primary">
                         Plan de estudios
                     </p>
@@ -219,9 +220,15 @@ export default function DetalleMaestria() {
                 </div>
 
                 <div className="lg:col-span-2">
-                    <div className="lg:sticky lg:top-28">
-                        <CalculadoraWidget maestrias={allMaestrias} variant="card" />
-                    </div>
+                    {/* ================================================ */}
+                    {/*  CALCULADORA — desactiva con `enabled: false`    */}
+                    {/*  en calculadora.config.js                        */}
+                    {/* ================================================ */}
+                    {CALCULADORA_CONFIG.enabled && (
+                        <div className="lg:sticky lg:top-28">
+                            <CalculadoraWidget maestrias={allMaestrias} variant="card" />
+                        </div>
+                    )}
                 </div>
             </section>
         </div>

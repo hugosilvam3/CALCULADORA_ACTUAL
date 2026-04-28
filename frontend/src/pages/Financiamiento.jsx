@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchMaestrias } from "../lib/api";
 import CalculadoraWidget from "../components/CalculadoraWidget";
+import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 import { Coins, ShieldCheck, TrendingUp, Wallet, Sparkles } from "lucide-react";
 
 const VENTAJAS = [
@@ -76,9 +77,15 @@ export default function Financiamiento() {
                     </div>
 
                     <div className="lg:col-span-3">
-                        <div className="lg:sticky lg:top-28">
-                            <CalculadoraWidget maestrias={maestrias} variant="card" />
-                        </div>
+                        {/* ================================================ */}
+                        {/*  CALCULADORA — desactiva con `enabled: false`    */}
+                        {/*  en calculadora.config.js                        */}
+                        {/* ================================================ */}
+                        {CALCULADORA_CONFIG.enabled && (
+                            <div className="lg:sticky lg:top-28">
+                                <CalculadoraWidget maestrias={maestrias} variant="card" />
+                            </div>
+                        )}
                     </div>
                 </div>
             </section>
