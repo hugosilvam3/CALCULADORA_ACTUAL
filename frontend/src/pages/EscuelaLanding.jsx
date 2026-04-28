@@ -17,6 +17,11 @@ import {
 import { ESCUELAS } from "../data/escuelas";
 import { fetchMaestrias, enviarContacto } from "../lib/api";
 import { CALCULADORA_CONFIG } from "../config/calculadora.config";
+import {
+    CalculadoraProvider,
+    useCalculadora,
+    buildPlanMessage,
+} from "../context/CalculadoraContext";
 import CalculadoraWidget from "../components/CalculadoraWidget";
 import MaestriaCard from "../components/MaestriaCard";
 import FloatingCTA from "../components/FloatingCTA";
@@ -65,8 +70,17 @@ function Reveal({ children, delay = 0, className = "" }) {
 }
 
 export default function EscuelaLanding() {
+    return (
+        <CalculadoraProvider>
+            <EscuelaLandingInner />
+        </CalculadoraProvider>
+    );
+}
+
+function EscuelaLandingInner() {
     const { slug } = useParams();
     const escuela = ESCUELAS[slug];
+    const { snapshot } = useCalculadora();
 
     const [maestrias, setMaestrias] = useState([]);
     const [parallaxY, setParallaxY] = useState(0);
@@ -121,9 +135,17 @@ export default function EscuelaLanding() {
             return;
         }
         setSubmitting(true);
+
+        // Construye el plan detallado desde el snapshot actual de la calculadora
+        const planDetalle = buildPlanMessage(snapshot);
+        const mensajeCompleto = planDetalle
+            ? `${contactForm.mensaje}\n\n${planDetalle}`
+            : contactForm.mensaje;
+
         try {
             await enviarContacto({
                 ...contactForm,
+                mensaje: mensajeCompleto,
                 maestria_interes:
                     contactForm.maestria_interes || escuela.nombreCompleto,
                 escuela: escuela.nombreCompleto,

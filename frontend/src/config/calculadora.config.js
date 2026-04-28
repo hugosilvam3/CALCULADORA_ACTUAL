@@ -35,6 +35,14 @@ export const CALCULADORA_CONFIG = {
         plazoDefault: 12,
         // % de cuota inicial sugerido al seleccionar maestría (0-100)
         porcentajeInicialSugerido: 20,
+        // Descuento automático para plazos cortos (ej: $200 si pago en 2-10 cuotas)
+        descuentoCuotasCortas: {
+            enabled: true,
+            monto: 200,        // ← cantidad descontada al valor del programa
+            plazoMin: 2,       // ← desde N cuotas
+            plazoMax: 10,      // ← hasta N cuotas
+            etiqueta: "Promo plazo corto",
+        },
     },
 
     // ---- CONTADO ----

@@ -7,6 +7,7 @@ import {
     Wallet,
     Banknote,
     Tag,
+    Sparkles,
 } from "lucide-react";
 import {
     Select,
@@ -22,6 +23,7 @@ import { Switch } from "./ui/switch";
 import { formatUSD } from "../lib/api";
 import { Link } from "react-router-dom";
 import { CALCULADORA_CONFIG } from "../config/calculadora.config";
+import { useCalculadora } from "../context/CalculadoraContext";
 
 const CFG = CALCULADORA_CONFIG;
 const MIN_CUOTAS = CFG.diferido.minCuotas;
@@ -70,7 +72,17 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     }, [valorPrograma]);
 
     const saldo = Math.max(valorPrograma - cuotaInicial, 0);
-    const cuotaMensual = plazo > 0 ? saldo / plazo : 0;
+    // Descuento promo plazo corto (ej: $200 si pago en 2-10 cuotas)
+    const promoCfg = CFG.diferido.descuentoCuotasCortas || {};
+    const aplicaDescuentoPlazoCorto =
+        modalidad === "diferido" &&
+        promoCfg.enabled &&
+        plazo >= (promoCfg.plazoMin || 0) &&
+        plazo <= (promoCfg.plazoMax || 0);
+    const descuentoPlazoCorto = aplicaDescuentoPlazoCorto ? promoCfg.monto || 0 : 0;
+    const saldoConDescuento = Math.max(saldo - descuentoPlazoCorto, 0);
+    const cuotaMensual = plazo > 0 ? saldoConDescuento / plazo : 0;
+    const totalAPagar = valorPrograma - descuentoPlazoCorto;
     const porcentajeInicial = valorPrograma
         ? Math.min(100, Math.round((cuotaInicial / valorPrograma) * 100))
         : 0;
@@ -78,6 +90,40 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     const descuentoActivo = modalidad === "contado" && aplicarDescuento ? descuento : 0;
     const ahorroContado = valorPrograma * (descuentoActivo / 100);
     const totalContado = valorPrograma - ahorroContado;
+
+    // Sincroniza snapshot con el contexto compartido (lo lee el formulario)
+    const { setSnapshot } = useCalculadora();
+    useEffect(() => {
+        setSnapshot({
+            modalidad,
+            nombreMaestria: selected?.nombre_maestria || "",
+            cohorte: selected?.cohortes_inscripcion_abierta?.[0]?.cohorte || "",
+            valorPrograma,
+            cuotaInicial,
+            plazo,
+            saldo: saldoConDescuento,
+            cuotaMensual,
+            totalAPagar,
+            descuentoPlazoCorto,
+            descuentoPct: descuentoActivo,
+            ahorroContado,
+            totalContado,
+        });
+    }, [
+        modalidad,
+        selected,
+        valorPrograma,
+        cuotaInicial,
+        plazo,
+        saldoConDescuento,
+        cuotaMensual,
+        totalAPagar,
+        descuentoPlazoCorto,
+        descuentoActivo,
+        ahorroContado,
+        totalContado,
+        setSnapshot,
+    ]);
 
     // Si la calculadora está deshabilitada en config, no renderiza nada.
     if (!CFG.enabled) return null;
@@ -321,18 +367,26 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                 {modalidad === "diferido" ? (
                     <>
                     <div className="rounded-2xl border-2 border-unemi-orange-primary/20 bg-gradient-to-br from-orange-50 via-white to-white p-5">
+                        {aplicaDescuentoPlazoCorto && (
+                            <div className="mb-3 inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 font-bold px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
+                                <Sparkles className="w-3 h-3" />
+                                {promoCfg.etiqueta} · -{formatUSD(descuentoPlazoCorto)}
+                            </div>
+                        )}
                         <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-orange-primary">
                             Cuota mensual estimada
                         </p>
-                        <p
-                            data-testid="calc-cuota-mensual"
-                            className="font-heading text-4xl md:text-5xl font-semibold text-unemi-blue-dark mt-1 tabular-nums"
-                        >
-                            {formatUSD(cuotaMensual)}
-                        </p>
-                        <p className="text-xs text-slate-500 mt-1">
-                            durante {plazo} {plazo === 1 ? "mes" : "meses"}
-                        </p>
+                        <div className="flex items-baseline gap-2 flex-wrap mt-1">
+                            <p
+                                data-testid="calc-cuota-mensual"
+                                className="font-heading text-4xl md:text-5xl font-semibold text-unemi-blue-dark tabular-nums"
+                            >
+                                {formatUSD(cuotaMensual)}
+                            </p>
+                            <span className="font-heading text-lg md:text-xl text-slate-400 font-medium">
+                                × {plazo} {plazo === 1 ? "mes" : "meses"}
+                            </span>
+                        </div>
                         <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-orange-200/60">
                             <div>
                                 <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
@@ -342,7 +396,7 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                                     data-testid="calc-saldo"
                                     className="font-semibold text-unemi-blue-primary tabular-nums"
                                 >
-                                    {formatUSD(saldo)}
+                                    {formatUSD(saldoConDescuento)}
                                 </p>
                             </div>
                             <div>
@@ -350,8 +404,13 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                                     Total a pagar
                                 </p>
                                 <p className="font-semibold text-unemi-blue-primary tabular-nums">
-                                    {formatUSD(valorPrograma)}
+                                    {formatUSD(totalAPagar)}
                                 </p>
+                                {aplicaDescuentoPlazoCorto && (
+                                    <p className="text-[10px] text-slate-400 line-through tabular-nums">
+                                        {formatUSD(valorPrograma)}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </div>
