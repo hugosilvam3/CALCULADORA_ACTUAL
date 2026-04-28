@@ -73,6 +73,18 @@ module.exports = {
                     from: { opacity: "0" },
                     to: { opacity: "1" },
                 },
+                wiggle: {
+                    "0%, 88%, 100%": { transform: "rotate(0deg) scale(1)" },
+                    "90%": { transform: "rotate(-6deg) scale(1.05)" },
+                    "92%": { transform: "rotate(6deg) scale(1.05)" },
+                    "94%": { transform: "rotate(-6deg) scale(1.05)" },
+                    "96%": { transform: "rotate(4deg) scale(1.03)" },
+                    "98%": { transform: "rotate(0deg) scale(1)" },
+                },
+                "float-y": {
+                    "0%, 100%": { transform: "translateY(0)" },
+                    "50%": { transform: "translateY(-6px)" },
+                },
                 marquee: {
                     from: { transform: "translateX(0)" },
                     to: { transform: "translateX(-50%)" },
@@ -83,6 +95,8 @@ module.exports = {
                 "accordion-up": "accordion-up 0.2s ease-out",
                 "fade-up": "fade-up 0.6s ease-out forwards",
                 "fade-in": "fade-in 0.6s ease-out forwards",
+                wiggle: "wiggle 4s ease-in-out infinite",
+                "float-y": "float-y 3s ease-in-out infinite",
                 marquee: "marquee 40s linear infinite",
             },
         },

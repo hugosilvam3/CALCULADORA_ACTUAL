@@ -243,6 +243,8 @@ async def crear_contacto(payload: ContactoCreate):
     """
     contacto = ContactoOut(**payload.model_dump())
     doc = contacto.model_dump()
+    # Copia limpia para reenvío externo (sin _id que Mongo añadirá al insert)
+    payload_externo = dict(doc)
     await db.contactos.insert_one(doc)
 
     # Reenvío opcional a Google Sheets
@@ -250,7 +252,7 @@ async def crear_contacto(payload: ContactoCreate):
     if webhook_url:
         try:
             import requests as _rq
-            _rq.post(webhook_url, json=doc, timeout=5)
+            _rq.post(webhook_url, json=payload_externo, timeout=8)
         except Exception as e:
             logger.warning(f"No se pudo reenviar contacto a Google Sheets: {e}")
 
