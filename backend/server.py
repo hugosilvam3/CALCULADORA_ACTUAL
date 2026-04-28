@@ -39,6 +39,7 @@ class Maestria(BaseModel):
     nombre_maestria: str
     modalidad: str
     ofertada: bool
+    escuela: Optional[str] = None
     cohortes_inscripcion_abierta: List[CohorteInscripcion] = []
 
 
@@ -74,13 +75,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN ENSEÑANZA DEL ESPAÑOL COMO LENGUA EXTRANJERA",
         "modalidad": "EN LÍNEA",
         "ofertada": True,
+        "escuela": "educacion-comunicacion",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-04-03",
-                "fecha_fin_inscripcion": "2026-08-21",
-                "valor_programa": 2800.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-04-03", "fecha_fin_inscripcion": "2026-08-21", "valor_programa": 2800.0}
         ],
     },
     {
@@ -88,13 +85,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN FISCALIDAD INTERNACIONAL Y VALORACIÓN ADUANERA",
         "modalidad": "EN LÍNEA",
         "ofertada": True,
+        "escuela": "administrativas",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-03-25",
-                "fecha_fin_inscripcion": "2026-06-27",
-                "valor_programa": 2900.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-03-25", "fecha_fin_inscripcion": "2026-06-27", "valor_programa": 2900.0}
         ],
     },
     {
@@ -102,13 +95,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN ADMINISTRACIÓN DE EMPRESAS",
         "modalidad": "EN LÍNEA",
         "ofertada": True,
+        "escuela": "administrativas",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE II 2026",
-                "fecha_inicio_inscripcion": "2026-02-15",
-                "fecha_fin_inscripcion": "2026-05-30",
-                "valor_programa": 3200.0,
-            }
+            {"cohorte": "COHORTE II 2026", "fecha_inicio_inscripcion": "2026-02-15", "fecha_fin_inscripcion": "2026-05-30", "valor_programa": 3200.0}
         ],
     },
     {
@@ -116,13 +105,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN EDUCACIÓN MENCIÓN INNOVACIÓN Y LIDERAZGO EDUCATIVO",
         "modalidad": "EN LÍNEA",
         "ofertada": True,
+        "escuela": "educacion-comunicacion",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-01-10",
-                "fecha_fin_inscripcion": "2026-04-15",
-                "valor_programa": 2600.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-01-10", "fecha_fin_inscripcion": "2026-04-15", "valor_programa": 2600.0}
         ],
     },
     {
@@ -130,13 +115,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN TECNOLOGÍAS DE LA INFORMACIÓN MENCIÓN CIBERSEGURIDAD",
         "modalidad": "PRESENCIAL",
         "ofertada": True,
+        "escuela": "ciencias-ingenieria",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-03-01",
-                "fecha_fin_inscripcion": "2026-07-10",
-                "valor_programa": 3500.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-03-01", "fecha_fin_inscripcion": "2026-07-10", "valor_programa": 3500.0}
         ],
     },
     {
@@ -144,13 +125,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN DERECHO PROCESAL",
         "modalidad": "PRESENCIAL",
         "ofertada": True,
+        "escuela": "sociales",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-02-20",
-                "fecha_fin_inscripcion": "2026-06-15",
-                "valor_programa": 3100.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-02-20", "fecha_fin_inscripcion": "2026-06-15", "valor_programa": 3100.0}
         ],
     },
     {
@@ -158,13 +135,9 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN MARKETING DIGITAL Y ANALÍTICA",
         "modalidad": "EN LÍNEA",
         "ofertada": True,
+        "escuela": "administrativas",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE I 2026",
-                "fecha_inicio_inscripcion": "2026-04-15",
-                "fecha_fin_inscripcion": "2026-08-30",
-                "valor_programa": 2750.0,
-            }
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-04-15", "fecha_fin_inscripcion": "2026-08-30", "valor_programa": 2750.0}
         ],
     },
     {
@@ -172,13 +145,49 @@ MAESTRIAS_MOCK: List[dict] = [
         "nombre_maestria": "MAESTRÍA EN SALUD PÚBLICA",
         "modalidad": "PRESENCIAL",
         "ofertada": True,
+        "escuela": "salud",
         "cohortes_inscripcion_abierta": [
-            {
-                "cohorte": "COHORTE II 2026",
-                "fecha_inicio_inscripcion": "2026-05-01",
-                "fecha_fin_inscripcion": "2026-09-15",
-                "valor_programa": 3400.0,
-            }
+            {"cohorte": "COHORTE II 2026", "fecha_inicio_inscripcion": "2026-05-01", "fecha_fin_inscripcion": "2026-09-15", "valor_programa": 3400.0}
+        ],
+    },
+    {
+        "pk": 95,
+        "nombre_maestria": "MAESTRÍA EN ENFERMERÍA EN CUIDADO AL ADULTO MAYOR",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "escuela": "salud",
+        "cohortes_inscripcion_abierta": [
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-03-10", "fecha_fin_inscripcion": "2026-07-20", "valor_programa": 2700.0}
+        ],
+    },
+    {
+        "pk": 94,
+        "nombre_maestria": "MAESTRÍA EN TRABAJO SOCIAL CON MENCIÓN EN INTERVENCIÓN COMUNITARIA",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "escuela": "sociales",
+        "cohortes_inscripcion_abierta": [
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-02-05", "fecha_fin_inscripcion": "2026-05-25", "valor_programa": 2650.0}
+        ],
+    },
+    {
+        "pk": 93,
+        "nombre_maestria": "MAESTRÍA EN SOFTWARE MENCIÓN INTELIGENCIA ARTIFICIAL",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "escuela": "ciencias-ingenieria",
+        "cohortes_inscripcion_abierta": [
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-04-01", "fecha_fin_inscripcion": "2026-08-10", "valor_programa": 3300.0}
+        ],
+    },
+    {
+        "pk": 92,
+        "nombre_maestria": "MAESTRÍA EN COMUNICACIÓN DIGITAL",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "escuela": "educacion-comunicacion",
+        "cohortes_inscripcion_abierta": [
+            {"cohorte": "COHORTE I 2026", "fecha_inicio_inscripcion": "2026-03-20", "fecha_fin_inscripcion": "2026-07-30", "valor_programa": 2750.0}
         ],
     },
 ]
@@ -191,12 +200,28 @@ async def root():
 
 
 @api_router.get("/maestrias", response_model=MaestriasResponse)
-async def get_maestrias():
-    """Devuelve el listado de maestrías ofertadas con cohortes de inscripción abiertas."""
+async def get_maestrias(escuela: Optional[str] = None):
+    """Devuelve el listado de maestrías ofertadas. Filtrable por ?escuela=slug."""
+    data = MAESTRIAS_MOCK
+    if escuela:
+        data = [m for m in data if m.get("escuela") == escuela]
     return {
         "success": True,
         "message": "Acción realizada correctamente.",
-        "data": MAESTRIAS_MOCK,
+        "data": data,
+    }
+
+
+@api_router.get("/escuelas")
+async def get_escuelas():
+    """Devuelve los slugs únicos de escuelas con su conteo de maestrías."""
+    counts = {}
+    for m in MAESTRIAS_MOCK:
+        slug = m.get("escuela") or "sin-categoria"
+        counts[slug] = counts.get(slug, 0) + 1
+    return {
+        "success": True,
+        "data": [{"slug": k, "total_maestrias": v} for k, v in counts.items()],
     }
 
 

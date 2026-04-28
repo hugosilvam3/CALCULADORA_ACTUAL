@@ -45,11 +45,12 @@ export default function Footer() {
                         Enlaces
                     </p>
                     <ul className="space-y-3 text-sm">
-                        <li><Link to="/" className="hover:text-white">Inicio</Link></li>
-                        <li><Link to="/maestrias" className="hover:text-white">Catálogo de Maestrías</Link></li>
-                        <li><Link to="/financiamiento" className="hover:text-white">Calculadora de Financiamiento</Link></li>
-                        <li><Link to="/inscripcion" className="hover:text-white">Proceso de Inscripción</Link></li>
-                        <li><Link to="/contacto" className="hover:text-white">Contacto</Link></li>
+                        <li><Link to="/" className="hover:text-white">Todas las escuelas</Link></li>
+                        <li><Link to="/educacion" className="hover:text-white">Educación y Comunicación</Link></li>
+                        <li><Link to="/ciencias" className="hover:text-white">Ciencias e Ingeniería</Link></li>
+                        <li><Link to="/administrativas" className="hover:text-white">Administrativas y Comerciales</Link></li>
+                        <li><Link to="/salud" className="hover:text-white">Salud y Servicios Sociales</Link></li>
+                        <li><Link to="/sociales" className="hover:text-white">Ciencias Sociales</Link></li>
                     </ul>
                 </div>
 

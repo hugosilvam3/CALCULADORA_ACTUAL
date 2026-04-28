@@ -8,8 +8,10 @@ export const apiClient = axios.create({
     headers: { "Content-Type": "application/json" },
 });
 
-export async function fetchMaestrias() {
-    const { data } = await apiClient.get("/maestrias");
+export async function fetchMaestrias(escuela) {
+    const { data } = await apiClient.get("/maestrias", {
+        params: escuela ? { escuela } : {},
+    });
     return data;
 }
 
