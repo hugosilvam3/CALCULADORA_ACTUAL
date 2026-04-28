@@ -1,0 +1,181 @@
+{
+  "theme_and_archetype": {
+    "domain": "Education / Institutional",
+    "theme": "Light",
+    "archetype": "Archetype 4 (Swiss & High-Contrast) adapted for Institutional Trust",
+    "vibe": "Authority, Clarity, and Approachability. Academic rigor meets modern, frictionless user experience."
+  },
+  "color_palette": {
+    "css_variables": {
+      "--background": "0 0% 100%",
+      "--foreground": "222 47% 11%",
+      "--card": "0 0% 100%",
+      "--card-foreground": "222 47% 11%",
+      "--popover": "0 0% 100%",
+      "--popover-foreground": "222 47% 11%",
+      "--primary": "208 45% 27%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "30 100% 49%",
+      "--secondary-foreground": "0 0% 100%",
+      "--muted": "210 40% 96.1%",
+      "--muted-foreground": "215.4 16.3% 46.9%",
+      "--accent": "205 45% 43%",
+      "--accent-foreground": "0 0% 100%",
+      "--destructive": "0 84.2% 60.2%",
+      "--destructive-foreground": "210 40% 98%",
+      "--border": "214.3 31.8% 91.4%",
+      "--input": "214.3 31.8% 91.4%",
+      "--ring": "208 45% 27%",
+      "--radius": "0.5rem"
+    },
+    "brand_colors": {
+      "unemi_blue_dark": "#1c3247",
+      "unemi_blue_primary": "#264763",
+      "unemi_blue_light": "#3c7aa0",
+      "unemi_orange_primary": "#fc7e00",
+      "unemi_orange_light": "#f49d47"
+    },
+    "rules": {
+      "primary_usage": "Use #264763 (UNEMI Blue) for primary structural elements, headers, and primary typography.",
+      "accent_usage": "Use #fc7e00 (UNEMI Orange) exclusively for CTAs (Calculadora, Inscribirse), 'Inscripción Abierta' badges, and highlighting critical path actions.",
+      "backgrounds": "Use purely #FFFFFF for cards and #F8FAFC (Slate 50) for section backgrounds to create depth without borders."
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Fraunces, serif",
+      "body": "Plus Jakarta Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-heading tracking-tight font-medium text-unemi_blue_dark",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-heading tracking-tight text-unemi_blue_primary",
+      "h3": "text-xl sm:text-2xl font-heading text-unemi_blue_primary",
+      "h4": "text-lg sm:text-xl font-body font-semibold text-slate-800",
+      "body": "text-base font-body leading-relaxed text-slate-600",
+      "small_label": "text-xs font-body uppercase tracking-[0.2em] font-bold text-unemi_orange_primary"
+    },
+    "rules": {
+      "headings": "Never center headings by default. Left-align for academic reading flow.",
+      "numbers": "For calculator numbers and pricing, use Plus Jakarta Sans font-semibold with tabular-nums.",
+      "banned_fonts": "Do not use Inter, Roboto, or Arial."
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing (p-8 to p-16) to convey premium academic value.",
+    "patterns": {
+      "section": "py-24 px-6 md:px-12 max-w-7xl mx-auto",
+      "bento_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+      "bento_span_hero": "col-span-1 md:col-span-2 lg:col-span-3",
+      "bento_span_side": "col-span-1"
+    }
+  },
+  "components": {
+    "header": {
+      "style": "Crystal Glassmorphism",
+      "classes": "fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm",
+      "nav": "flex justify-between items-center h-20 px-6 md:px-12",
+      "links": "hidden md:flex gap-8 text-sm font-semibold text-unemi_blue_primary hover:text-unemi_orange_primary transition-colors"
+    },
+    "hero_calculator": {
+      "style": "Neumorphic Tactile over image",
+      "container": "relative w-full min-h-[80vh] flex items-center bg-unemi_blue_dark",
+      "overlay": "absolute inset-0 bg-unemi_blue_dark/60 backdrop-blur-[2px]",
+      "widget_card": "bg-white p-8 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-white/20",
+      "input_style": "h-12 bg-slate-50 border-slate-200 rounded-lg focus:ring-2 focus:ring-unemi_blue_light text-slate-800"
+    },
+    "maestria_card": {
+      "style": "Flat Solid + Subtle Lift",
+      "classes": "bg-white border border-slate-200 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-unemi_blue_light/30 group flex flex-col h-full",
+      "badge_active": "bg-unemi_orange_primary/10 text-unemi_orange_primary font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider",
+      "badge_modality": "bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-semibold"
+    },
+    "buttons": {
+      "primary": "bg-unemi_orange_primary text-white hover:bg-unemi_orange_primary/90 h-12 px-8 rounded-full font-bold transition-all shadow-lg shadow-unemi_orange_primary/20",
+      "secondary": "bg-unemi_blue_primary text-white hover:bg-unemi_blue_dark h-12 px-8 rounded-full font-bold transition-all",
+      "outline": "border-2 border-unemi_blue_primary text-unemi_blue_primary hover:bg-unemi_blue_primary hover:text-white h-12 px-8 rounded-full font-bold transition-all"
+    }
+  },
+  "pages": {
+    "1_home_catalog": {
+      "path": "/",
+      "sections": [
+        "Hero split: Left side academic typography, Right side floating Calculadora de Financiamiento widget",
+        "Stat Ribbon: Logos/Stats about UNEMI (e.g., Acreditada, +5000 graduados) using slow marquee",
+        "Catalog Grid: Grid of Maestrías with search and modality filters. Cards show modality, price, and cohort.",
+        "Footer: Institutional links"
+      ]
+    },
+    "2_detalle_maestria": {
+      "path": "/maestria/:id",
+      "sections": [
+        "Hero: Title of Maestría, Modality, Cost, Start Date. Orange 'Inscríbete' CTA.",
+        "Bento Layout Details: Benefit cards, 'Dirigido a', and 'Perfil de Egreso'.",
+        "Plan de Estudios: Accordion (Shadcn) showing semesters and subjects.",
+        "Financing Banner: Mini calculator specific to this master's program."
+      ]
+    },
+    "3_proceso_inscripcion": {
+      "path": "/inscripcion",
+      "sections": [
+        "Header text: 'Tu camino hacia la maestría en 4 pasos'",
+        "Timeline component: Vertical steps (1. Registro, 2. Prueba/Entrevista, 3. Admisión, 4. Matrícula)",
+        "Requisitos Box: Grid of required documents (Title, ID, etc.)",
+        "FAQ Section: Accordion for common admission questions."
+      ]
+    },
+    "4_calculadora_financiamiento": {
+      "path": "/financiamiento",
+      "sections": [
+        "Hero: Focused on financial planning. 'Invierte en tu futuro'.",
+        "Full Calculator Interface: Select program -> Input initial payment -> Select terms (12, 18, 24 months).",
+        "Results View: Animated breakdown of monthly payments, total financed, and direct CTA to enroll."
+      ]
+    },
+    "5_contacto": {
+      "path": "/contacto",
+      "sections": [
+        "Two-column layout: Left side contact form, Right side institutional info (Address, Phone, Email, Socials).",
+        "Map Placeholder / Campus Image."
+      ]
+    }
+  },
+  "media": {
+    "images": {
+      "hero_background": {
+        "url": "https://images.unsplash.com/photo-1664273891579-22f28332f3c4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwzfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwbW9kZXJuJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3NzM5MzAwNXww&ixlib=rb-4.1.0&q=85",
+        "alt": "UNEMI Campus Modern Architecture",
+        "usage": "Background for the Home Hero section. Needs a dark blue overlay."
+      },
+      "students_graduation": {
+        "url": "https://images.unsplash.com/photo-1758270703127-9f6ae686ce7b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHw0fHxzdHVkZW50cyUyMGdyYWR1YXRpb24lMjBjZXJlbW9ueSUyMGhhcHB5fGVufDB8fHx8MTc3NzM5MzAwNXww&ixlib=rb-4.1.0&q=85",
+        "alt": "Happy students graduating",
+        "usage": "Use in the Proceso de Inscripción page or Detalle Maestría hero."
+      },
+      "study_laptop": {
+        "url": "https://images.unsplash.com/photo-1604872436472-93d852afe82e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxzdHVkeWluZyUyMGxpYnJhcnklMjBvbmxpbmUlMjBtYXN0ZXJzJTIwbGFwdG9wfGVufDB8fHx8MTc3NzM5MzAwNXww&ixlib=rb-4.1.0&q=85",
+        "alt": "Student studying online",
+        "usage": "Use in Contacto or specific 'En Línea' modality references."
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "recommendations": [
+        "Calculator: Calculator, Landmark, Coins",
+        "Navigation: BookOpen, GraduationCap, Compass",
+        "Modality: MonitorPlay (En línea), Users (Presencial)",
+        "Dates: CalendarDays, Clock",
+        "Contact: MapPin, Phone, Mail"
+      ]
+    }
+  },
+  "instructions_to_main_agent": {
+    "mock_data": "Create mock data matching this structure: { pk, nombre_maestria, modalidad, ofertada, cohortes_inscripcion_abierta: [{ cohorte, fecha_inicio, fecha_fin, valor_programa }] }.",
+    "calculator_logic": "Make the calculator fully dynamic. Read the 'valor_programa' from the selected master's. Calculation: (valor_programa - cuota_inicial) / cuotas. Add smooth Framer Motion transitions when results appear.",
+    "shadcn_usage": "Use Select for master's dropdown and term length. Use Accordion for FAQs/Plan de Estudios. Use Card for the catalog items (though customize it to remove default border radius and match flat solid style).",
+    "routing": "Set up React Router for the 5 landings. Ensure the Navbar is shared and stays fixed at the top.",
+    "accessibility": "Add data-testid to all inputs in the calculator (e.g., data-testid='calc-maestria-select', data-testid='calc-submit'), catalog cards, and nav links.",
+    "css_setup": "Update tailwind.config.js to use the 'unemi_blue_primary', 'unemi_blue_dark', and 'unemi_orange_primary' variables. Import Fraunces and Plus Jakarta Sans from Google Fonts in index.html.",
+    "motion": "Use Framer Motion for page transitions and staggering the catalog grid items on entrance."
+  }
+}
