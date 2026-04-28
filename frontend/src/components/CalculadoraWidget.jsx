@@ -21,9 +21,8 @@ import { Label } from "./ui/label";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { formatUSD } from "../lib/api";
-import { Link } from "react-router-dom";
 import { CALCULADORA_CONFIG } from "../config/calculadora.config";
-import { useCalculadora } from "../context/CalculadoraContext";
+import { useCalculadora, buildPlanMessage } from "../context/CalculadoraContext";
 
 const CFG = CALCULADORA_CONFIG;
 const MIN_CUOTAS = CFG.diferido.minCuotas;
@@ -415,49 +414,37 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                         </div>
                     </div>
 
-                    {/* Desglose visual de cuotas */}
-                    <div data-testid="calc-desglose-cuotas" className="rounded-2xl border border-slate-200 bg-white p-5">
-                        <div className="flex items-center justify-between mb-4">
+                    {/* Vista previa del mensaje formateado */}
+                    <div data-testid="calc-preview-mensaje" className="rounded-2xl border border-slate-200 bg-white p-5">
+                        <div className="flex items-center justify-between mb-3">
                             <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-blue-primary">
-                                Detalle del plan de pago
+                                Vista previa del plan
                             </p>
                             <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
-                                {plazo + 1} pagos
+                                Lo que recibirá tu asesor
                             </span>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
-                            {/* Inscripción */}
-                            <div className="rounded-lg bg-unemi-orange-primary/10 border border-unemi-orange-primary/20 p-2.5">
-                                <p className="text-[9px] uppercase tracking-wider font-bold text-unemi-orange-primary">
-                                    Inscripción
-                                </p>
-                                <p className="font-heading text-base font-semibold text-unemi-blue-dark tabular-nums mt-0.5">
-                                    {formatUSD(cuotaInicial)}
-                                </p>
-                                <p className="text-[10px] text-slate-500 mt-0.5">Mes 0</p>
-                            </div>
-                            {/* Cuotas */}
-                            {Array.from({ length: plazo }, (_, i) => i + 1).map((n) => (
-                                <div
-                                    key={n}
-                                    data-testid={`calc-cuota-detalle-${n}`}
-                                    className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 hover:border-unemi-blue-light/40 transition-colors"
-                                >
-                                    <p className="text-[9px] uppercase tracking-wider font-bold text-slate-500">
-                                        Cuota {n}
-                                    </p>
-                                    <p className="font-heading text-base font-semibold text-unemi-blue-dark tabular-nums mt-0.5">
-                                        {formatUSD(cuotaMensual)}
-                                    </p>
-                                    <p className="text-[10px] text-slate-400 mt-0.5">
-                                        Mes {n}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
+                        <pre className="font-body text-xs leading-relaxed text-slate-700 whitespace-pre-wrap break-words bg-slate-50 border border-slate-100 rounded-xl p-4 max-h-72 overflow-y-auto">
+{buildPlanMessage({
+    modalidad,
+    nombreMaestria: selected?.nombre_maestria || "",
+    cohorte: selected?.cohortes_inscripcion_abierta?.[0]?.cohorte || "",
+    valorPrograma,
+    cuotaInicial,
+    plazo,
+    saldo: saldoConDescuento,
+    cuotaMensual,
+    totalAPagar,
+    descuentoPlazoCorto,
+    descuentoPct: descuentoActivo,
+    ahorroContado,
+    totalContado,
+})}
+                        </pre>
                     </div>
                     </>
                 ) : (
+                    <>
                     <div className="rounded-2xl border-2 border-unemi-orange-primary/20 bg-gradient-to-br from-orange-50 via-white to-white p-5">
                         <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-orange-primary">
                             Pago único de contado
@@ -498,16 +485,49 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                             </div>
                         </div>
                     </div>
+                    {/* Vista previa del mensaje (Contado) */}
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-blue-primary">
+                                Vista previa del plan
+                            </p>
+                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                                Lo que recibirá tu asesor
+                            </span>
+                        </div>
+                        <pre className="font-body text-xs leading-relaxed text-slate-700 whitespace-pre-wrap break-words bg-slate-50 border border-slate-100 rounded-xl p-4 max-h-72 overflow-y-auto">
+{buildPlanMessage({
+    modalidad,
+    nombreMaestria: selected?.nombre_maestria || "",
+    cohorte: selected?.cohortes_inscripcion_abierta?.[0]?.cohorte || "",
+    valorPrograma,
+    cuotaInicial,
+    plazo,
+    saldo: saldoConDescuento,
+    cuotaMensual,
+    totalAPagar,
+    descuentoPlazoCorto,
+    descuentoPct: descuentoActivo,
+    ahorroContado,
+    totalContado,
+})}
+                        </pre>
+                    </div>
+                    </>
                 )}
 
-                <Link
-                    to={selected ? `/maestria/${selected.pk}` : "/maestrias"}
+                <button
+                    type="button"
                     data-testid="calc-cta-inscribirse"
+                    onClick={() => {
+                        const el = document.getElementById("contacto");
+                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
                     className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-full bg-unemi-orange-primary text-white font-bold hover:bg-unemi-orange-primary/90 shadow-lg shadow-unemi-orange-primary/30 transition-all"
                 >
                     Quiero inscribirme
                     <ArrowRight className="w-4 h-4" />
-                </Link>
+                </button>
             </div>
         </div>
     );

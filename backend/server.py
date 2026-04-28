@@ -203,10 +203,18 @@ async def root():
 
 @api_router.get("/maestrias", response_model=MaestriasResponse)
 async def get_maestrias(escuela: Optional[str] = None):
-    """Devuelve el listado de maestrías ofertadas. Filtrable por ?escuela=slug."""
-    data = MAESTRIAS_MOCK
+    """Devuelve maestrías ofertadas con cohortes abiertas.
+    Intenta consumir la API real de UNEMI; si falla, usa datos mock.
+    Filtrable por ?escuela=slug.
+    """
+    data = _fetch_maestrias_unemi() or MAESTRIAS_MOCK
+    # Solo ofertadas y con al menos una cohorte abierta
+    data = [
+        m for m in data
+        if m.get("ofertada") and m.get("cohortes_inscripcion_abierta")
+    ]
     if escuela:
-        data = [m for m in data if m.get("escuela") == escuela]
+        data = [m for m in data if _clasificar_escuela(m.get("nombre_maestria", "")) == escuela]
     return {
         "success": True,
         "message": "Acción realizada correctamente.",
@@ -217,14 +225,54 @@ async def get_maestrias(escuela: Optional[str] = None):
 @api_router.get("/escuelas")
 async def get_escuelas():
     """Devuelve los slugs únicos de escuelas con su conteo de maestrías."""
+    data = _fetch_maestrias_unemi() or MAESTRIAS_MOCK
     counts = {}
-    for m in MAESTRIAS_MOCK:
-        slug = m.get("escuela") or "sin-categoria"
+    for m in data:
+        if not m.get("ofertada") or not m.get("cohortes_inscripcion_abierta"):
+            continue
+        slug = _clasificar_escuela(m.get("nombre_maestria", ""))
         counts[slug] = counts.get(slug, 0) + 1
     return {
         "success": True,
         "data": [{"slug": k, "total_maestrias": v} for k, v in counts.items()],
     }
+
+
+def _clasificar_escuela(nombre: str) -> str:
+    """Mapea el nombre de la maestría al slug de escuela según palabras clave."""
+    n = (nombre or "").upper()
+    if any(k in n for k in ["EDUCACI", "ENSEÑANZ", "COMUNICAC", "ESPAÑOL", "PEDAGOG", "LING"]):
+        return "educacion-comunicacion"
+    if any(k in n for k in ["TECNOLOG", "INFORM", "INGENIER", "SOFTWARE", "CIBERS", "DATOS", "INTELIGENCIA ARTIFICIAL", "AGROPEC", "INDUSTR"]):
+        return "ciencias-ingenieria"
+    if any(k in n for k in ["ADMINISTRAC", "EMPRESA", "MARKETING", "FISCAL", "ADUAN", "FINANZ", "CONTAB", "AUDIT", "NEGOCIO", "MANAG", "TURIS", "GESTI"]):
+        return "administrativas"
+    if any(k in n for k in ["SALUD", "ENFERMER", "MEDIC", "NUTRIC", "PSIC"]):
+        return "salud"
+    if any(k in n for k in ["DERECHO", "TRABAJO SOCIAL", "JURÍD", "JURID", "PROCESAL", "PENAL", "SOCIAL"]):
+        return "sociales"
+    return "sociales"  # fallback
+
+
+def _fetch_maestrias_unemi():
+    """Llama a la API oficial UNEMI; devuelve None si falla."""
+    url = os.environ.get("UNEMI_API_URL", "").strip()
+    key = os.environ.get("UNEMI_API_KEY", "").strip()
+    if not url or not key:
+        return None
+    try:
+        import requests as _rq
+        r = _rq.get(url, headers={"Chatbot-Api-Key": key}, timeout=8)
+        if r.status_code != 200:
+            logger.warning(f"UNEMI API status {r.status_code}")
+            return None
+        body = r.json()
+        if isinstance(body, dict) and body.get("success") and isinstance(body.get("data"), list):
+            return body["data"]
+        return None
+    except Exception as e:
+        logger.warning(f"Error consultando API UNEMI: {e}")
+        return None
 
 
 @api_router.get("/maestrias/{pk}", response_model=Maestria)

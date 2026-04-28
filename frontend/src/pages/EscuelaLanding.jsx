@@ -240,8 +240,9 @@ function EscuelaLandingInner() {
                     data-testid="seccion-calculadora"
                     className="relative bg-slate-50 py-24 md:py-32 scroll-mt-20"
                 >
-                    <div className="max-w-7xl mx-auto px-6 md:px-10 grid lg:grid-cols-2 gap-14 items-center">
+                    <div className="max-w-7xl mx-auto px-6 md:px-10 grid lg:grid-cols-2 gap-14 items-start">
                         <Reveal>
+                            <div className="lg:sticky lg:top-28">
                             <p className="text-xs uppercase tracking-[0.22em] font-bold text-unemi-orange-primary">
                                 Calculadora
                             </p>
@@ -269,6 +270,7 @@ function EscuelaLandingInner() {
                                     </li>
                                 ))}
                             </ul>
+                            </div>
                         </Reveal>
                         <Reveal delay={200}>
                             <CalculadoraWidget maestrias={maestrias} variant="card" />
