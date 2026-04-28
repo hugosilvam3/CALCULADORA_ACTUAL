@@ -19,9 +19,17 @@ import { fetchMaestrias, enviarContacto } from "../lib/api";
 import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 import CalculadoraWidget from "../components/CalculadoraWidget";
 import MaestriaCard from "../components/MaestriaCard";
+import FloatingCTA from "../components/FloatingCTA";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { Label } from "../components/ui/label";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../components/ui/select";
 import {
     Accordion,
     AccordionContent,
@@ -66,6 +74,7 @@ export default function EscuelaLanding() {
         nombre: "",
         email: "",
         telefono: "",
+        maestria_interes: "",
         mensaje: "",
     });
     const [submitting, setSubmitting] = useState(false);
@@ -115,10 +124,12 @@ export default function EscuelaLanding() {
         try {
             await enviarContacto({
                 ...contactForm,
-                maestria_interes: escuela.nombreCompleto,
+                maestria_interes:
+                    contactForm.maestria_interes || escuela.nombreCompleto,
+                escuela: escuela.nombreCompleto,
             });
             toast.success("Mensaje enviado. Te contactaremos pronto.");
-            setContactForm({ nombre: "", email: "", telefono: "", mensaje: "" });
+            setContactForm({ nombre: "", email: "", telefono: "", maestria_interes: "", mensaje: "" });
         } catch {
             toast.error("No pudimos enviar tu mensaje. Intenta nuevamente.");
         } finally {
@@ -497,6 +508,33 @@ export default function EscuelaLanding() {
                                 </div>
                                 <div>
                                     <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
+                                        Maestría de interés *
+                                    </Label>
+                                    <Select
+                                        value={contactForm.maestria_interes}
+                                        onValueChange={(v) =>
+                                            setContactForm({ ...contactForm, maestria_interes: v })
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            data-testid="contacto-maestria"
+                                            className="h-12 bg-slate-50 border-slate-200 rounded-xl"
+                                        >
+                                            <SelectValue placeholder="Selecciona la maestría" />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-w-[--radix-select-trigger-width]">
+                                            {maestrias.map((m) => (
+                                                <SelectItem key={m.pk} value={m.nombre_maestria}>
+                                                    <span className="block truncate">
+                                                        {m.nombre_maestria}
+                                                    </span>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div>
+                                    <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
                                         Mensaje *
                                     </Label>
                                     <Textarea
@@ -527,6 +565,9 @@ export default function EscuelaLanding() {
                     </div>
                 </div>
             </section>
+
+            {/* Floating CTA */}
+            <FloatingCTA />
         </div>
     );
 }

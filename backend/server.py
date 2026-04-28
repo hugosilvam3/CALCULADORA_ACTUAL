@@ -54,6 +54,7 @@ class ContactoCreate(BaseModel):
     email: EmailStr
     telefono: Optional[str] = None
     maestria_interes: Optional[str] = None
+    escuela: Optional[str] = None
     mensaje: str
 
 
@@ -64,6 +65,7 @@ class ContactoOut(BaseModel):
     email: str
     telefono: Optional[str] = None
     maestria_interes: Optional[str] = None
+    escuela: Optional[str] = None
     mensaje: str
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -236,10 +238,22 @@ async def get_maestria(pk: int):
 
 @api_router.post("/contacto", response_model=ContactoOut)
 async def crear_contacto(payload: ContactoCreate):
-    """Recibe formulario de contacto / interés en maestría."""
+    """Recibe formulario de contacto / interés en maestría.
+    Guarda en MongoDB y opcionalmente reenvía a Google Sheets via Apps Script webhook.
+    """
     contacto = ContactoOut(**payload.model_dump())
     doc = contacto.model_dump()
     await db.contactos.insert_one(doc)
+
+    # Reenvío opcional a Google Sheets
+    webhook_url = os.environ.get("GOOGLE_SHEETS_WEBHOOK_URL", "").strip()
+    if webhook_url:
+        try:
+            import requests as _rq
+            _rq.post(webhook_url, json=doc, timeout=5)
+        except Exception as e:
+            logger.warning(f"No se pudo reenviar contacto a Google Sheets: {e}")
+
     return contacto
 
 
