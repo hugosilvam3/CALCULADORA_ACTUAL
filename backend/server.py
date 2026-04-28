@@ -1,12 +1,12 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -20,51 +20,209 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="UNEMI Maestrías API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# ---------------- Models ----------------
+class CohorteInscripcion(BaseModel):
+    cohorte: str
+    fecha_inicio_inscripcion: str
+    fecha_fin_inscripcion: str
+    valor_programa: float
+
+
+class Maestria(BaseModel):
+    pk: int
+    nombre_maestria: str
+    modalidad: str
+    ofertada: bool
+    cohortes_inscripcion_abierta: List[CohorteInscripcion] = []
+
+
+class MaestriasResponse(BaseModel):
+    success: bool
+    message: str
+    data: List[Maestria]
+
+
+class ContactoCreate(BaseModel):
+    nombre: str
+    email: EmailStr
+    telefono: Optional[str] = None
+    maestria_interes: Optional[str] = None
+    mensaje: str
+
+
+class ContactoOut(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    nombre: str
+    email: str
+    telefono: Optional[str] = None
+    maestria_interes: Optional[str] = None
+    mensaje: str
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
+# ---------------- Mock Data ----------------
+MAESTRIAS_MOCK: List[dict] = [
+    {
+        "pk": 103,
+        "nombre_maestria": "MAESTRÍA EN ENSEÑANZA DEL ESPAÑOL COMO LENGUA EXTRANJERA",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-04-03",
+                "fecha_fin_inscripcion": "2026-08-21",
+                "valor_programa": 2800.0,
+            }
+        ],
+    },
+    {
+        "pk": 102,
+        "nombre_maestria": "MAESTRÍA EN FISCALIDAD INTERNACIONAL Y VALORACIÓN ADUANERA",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-03-25",
+                "fecha_fin_inscripcion": "2026-06-27",
+                "valor_programa": 2900.0,
+            }
+        ],
+    },
+    {
+        "pk": 101,
+        "nombre_maestria": "MAESTRÍA EN ADMINISTRACIÓN DE EMPRESAS",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE II 2026",
+                "fecha_inicio_inscripcion": "2026-02-15",
+                "fecha_fin_inscripcion": "2026-05-30",
+                "valor_programa": 3200.0,
+            }
+        ],
+    },
+    {
+        "pk": 100,
+        "nombre_maestria": "MAESTRÍA EN EDUCACIÓN MENCIÓN INNOVACIÓN Y LIDERAZGO EDUCATIVO",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-01-10",
+                "fecha_fin_inscripcion": "2026-04-15",
+                "valor_programa": 2600.0,
+            }
+        ],
+    },
+    {
+        "pk": 99,
+        "nombre_maestria": "MAESTRÍA EN TECNOLOGÍAS DE LA INFORMACIÓN MENCIÓN CIBERSEGURIDAD",
+        "modalidad": "PRESENCIAL",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-03-01",
+                "fecha_fin_inscripcion": "2026-07-10",
+                "valor_programa": 3500.0,
+            }
+        ],
+    },
+    {
+        "pk": 98,
+        "nombre_maestria": "MAESTRÍA EN DERECHO PROCESAL",
+        "modalidad": "PRESENCIAL",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-02-20",
+                "fecha_fin_inscripcion": "2026-06-15",
+                "valor_programa": 3100.0,
+            }
+        ],
+    },
+    {
+        "pk": 97,
+        "nombre_maestria": "MAESTRÍA EN MARKETING DIGITAL Y ANALÍTICA",
+        "modalidad": "EN LÍNEA",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE I 2026",
+                "fecha_inicio_inscripcion": "2026-04-15",
+                "fecha_fin_inscripcion": "2026-08-30",
+                "valor_programa": 2750.0,
+            }
+        ],
+    },
+    {
+        "pk": 96,
+        "nombre_maestria": "MAESTRÍA EN SALUD PÚBLICA",
+        "modalidad": "PRESENCIAL",
+        "ofertada": True,
+        "cohortes_inscripcion_abierta": [
+            {
+                "cohorte": "COHORTE II 2026",
+                "fecha_inicio_inscripcion": "2026-05-01",
+                "fecha_fin_inscripcion": "2026-09-15",
+                "valor_programa": 3400.0,
+            }
+        ],
+    },
+]
+
+
+# ---------------- Routes ----------------
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "UNEMI Maestrías API", "status": "ok"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/maestrias", response_model=MaestriasResponse)
+async def get_maestrias():
+    """Devuelve el listado de maestrías ofertadas con cohortes de inscripción abiertas."""
+    return {
+        "success": True,
+        "message": "Acción realizada correctamente.",
+        "data": MAESTRIAS_MOCK,
+    }
+
+
+@api_router.get("/maestrias/{pk}", response_model=Maestria)
+async def get_maestria(pk: int):
+    """Devuelve el detalle de una maestría específica por pk."""
+    for m in MAESTRIAS_MOCK:
+        if m["pk"] == pk:
+            return m
+    raise HTTPException(status_code=404, detail="Maestría no encontrada")
+
+
+@api_router.post("/contacto", response_model=ContactoOut)
+async def crear_contacto(payload: ContactoCreate):
+    """Recibe formulario de contacto / interés en maestría."""
+    contacto = ContactoOut(**payload.model_dump())
+    doc = contacto.model_dump()
+    await db.contactos.insert_one(doc)
+    return contacto
+
+
+@api_router.get("/contacto", response_model=List[ContactoOut])
+async def list_contactos():
+    items = await db.contactos.find({}, {"_id": 0}).to_list(500)
+    return items
+
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -83,6 +241,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
