@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Calculator, Coins, CalendarRange, ArrowRight } from "lucide-react";
+import {
+    Calculator,
+    Coins,
+    CalendarRange,
+    ArrowRight,
+    Wallet,
+    Banknote,
+    Tag,
+} from "lucide-react";
 import {
     Select,
     SelectContent,
@@ -10,15 +18,25 @@ import {
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Slider } from "./ui/slider";
+import { Switch } from "./ui/switch";
 import { formatUSD } from "../lib/api";
 import { Link } from "react-router-dom";
 
-const PLAZOS = [6, 12, 18, 24, 30];
+const MIN_CUOTAS = 2;
+const MAX_CUOTAS = 24;
+const DESCUENTOS = [
+    { value: 7, label: "7%" },
+    { value: 15, label: "15%" },
+    { value: 25, label: "25%" },
+];
 
 export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) {
     const [selectedPk, setSelectedPk] = useState("");
+    const [modalidad, setModalidad] = useState("diferido"); // 'diferido' | 'contado'
     const [cuotaInicial, setCuotaInicial] = useState(0);
     const [plazo, setPlazo] = useState(12);
+    const [aplicarDescuento, setAplicarDescuento] = useState(false);
+    const [descuento, setDescuento] = useState(7);
 
     const selected = useMemo(
         () => maestrias.find((m) => String(m.pk) === String(selectedPk)),
@@ -46,6 +64,10 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     const porcentajeInicial = valorPrograma
         ? Math.min(100, Math.round((cuotaInicial / valorPrograma) * 100))
         : 0;
+
+    const descuentoActivo = modalidad === "contado" && aplicarDescuento ? descuento : 0;
+    const ahorroContado = valorPrograma * (descuentoActivo / 100);
+    const totalContado = valorPrograma - ahorroContado;
 
     const isHero = variant === "hero";
 
@@ -123,94 +145,240 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                 </div>
 
                 <div>
-                    <div className="flex justify-between items-baseline mb-2">
-                        <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500">
-                            <Coins className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
-                            Cuota inicial
-                        </Label>
-                        <span className="text-xs font-bold text-unemi-orange-primary tabular-nums">
-                            {porcentajeInicial}% del valor
-                        </span>
-                    </div>
-                    <Input
-                        data-testid="calc-cuota-inicial"
-                        type="number"
-                        min={0}
-                        max={valorPrograma}
-                        value={cuotaInicial}
-                        onChange={(e) =>
-                            setCuotaInicial(Math.min(Number(e.target.value || 0), valorPrograma))
-                        }
-                        className="h-12 bg-slate-50 border-slate-200 rounded-xl text-slate-800 font-semibold tabular-nums"
-                    />
-                    <Slider
-                        data-testid="calc-cuota-inicial-slider"
-                        min={0}
-                        max={valorPrograma || 100}
-                        step={50}
-                        value={[cuotaInicial]}
-                        onValueChange={(v) => setCuotaInicial(v[0])}
-                        className="mt-3"
-                    />
-                </div>
-
-                <div>
                     <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
-                        <CalendarRange className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
-                        Plazo (meses)
+                        Forma de pago
                     </Label>
-                    <div className="flex gap-2 flex-wrap">
-                        {PLAZOS.map((p) => (
-                            <button
-                                key={p}
-                                type="button"
-                                data-testid={`calc-plazo-${p}`}
-                                onClick={() => setPlazo(p)}
-                                className={
-                                    "px-4 h-10 rounded-full text-sm font-bold border transition-all " +
-                                    (plazo === p
-                                        ? "bg-unemi-blue-primary text-white border-unemi-blue-primary"
-                                        : "bg-white text-unemi-blue-primary border-slate-200 hover:border-unemi-blue-primary")
-                                }
-                            >
-                                {p}
-                            </button>
-                        ))}
+                    <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                        {[
+                            { id: "diferido", label: "Diferido", icon: Wallet },
+                            { id: "contado", label: "Contado", icon: Banknote },
+                        ].map((m) => {
+                            const Icon = m.icon;
+                            const active = modalidad === m.id;
+                            return (
+                                <button
+                                    key={m.id}
+                                    type="button"
+                                    data-testid={`calc-modalidad-${m.id}`}
+                                    onClick={() => setModalidad(m.id)}
+                                    className={
+                                        "h-10 inline-flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition-all " +
+                                        (active
+                                            ? "bg-white text-unemi-blue-primary shadow-sm"
+                                            : "text-slate-500 hover:text-unemi-blue-primary")
+                                    }
+                                >
+                                    <Icon className="w-4 h-4" />
+                                    {m.label}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
-                <div className="rounded-2xl border-2 border-unemi-orange-primary/20 bg-gradient-to-br from-orange-50 via-white to-white p-5">
-                    <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-orange-primary">
-                        Cuota mensual estimada
-                    </p>
-                    <p
-                        data-testid="calc-cuota-mensual"
-                        className="font-heading text-4xl md:text-5xl font-semibold text-unemi-blue-dark mt-1 tabular-nums"
-                    >
-                        {formatUSD(cuotaMensual)}
-                    </p>
-                    <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-orange-200/60">
+                {modalidad === "diferido" && (
+                    <>
                         <div>
-                            <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
-                                Saldo a financiar
-                            </p>
-                            <p
-                                data-testid="calc-saldo"
-                                className="font-semibold text-unemi-blue-primary tabular-nums"
-                            >
-                                {formatUSD(saldo)}
-                            </p>
+                            <div className="flex justify-between items-baseline mb-2">
+                                <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500">
+                                    <Coins className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+                                    Cuota inicial
+                                </Label>
+                                <span className="text-xs font-bold text-unemi-orange-primary tabular-nums">
+                                    {porcentajeInicial}% del valor
+                                </span>
+                            </div>
+                            <Input
+                                data-testid="calc-cuota-inicial"
+                                type="number"
+                                min={0}
+                                max={valorPrograma}
+                                value={cuotaInicial}
+                                onChange={(e) =>
+                                    setCuotaInicial(
+                                        Math.min(Number(e.target.value || 0), valorPrograma)
+                                    )
+                                }
+                                className="h-12 bg-slate-50 border-slate-200 rounded-xl text-slate-800 font-semibold tabular-nums"
+                            />
+                            <Slider
+                                data-testid="calc-cuota-inicial-slider"
+                                min={0}
+                                max={valorPrograma || 100}
+                                step={50}
+                                value={[cuotaInicial]}
+                                onValueChange={(v) => setCuotaInicial(v[0])}
+                                className="mt-3"
+                            />
                         </div>
+
                         <div>
-                            <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
-                                Total a pagar
-                            </p>
-                            <p className="font-semibold text-unemi-blue-primary tabular-nums">
-                                {formatUSD(valorPrograma)}
-                            </p>
+                            <div className="flex justify-between items-baseline mb-2">
+                                <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500">
+                                    <CalendarRange className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+                                    Plazo
+                                </Label>
+                                <span className="text-xs font-bold text-unemi-blue-primary tabular-nums">
+                                    {plazo} {plazo === 1 ? "cuota" : "cuotas"}
+                                </span>
+                            </div>
+                            <Slider
+                                data-testid="calc-plazo-slider"
+                                min={MIN_CUOTAS}
+                                max={MAX_CUOTAS}
+                                step={1}
+                                value={[plazo]}
+                                onValueChange={(v) => setPlazo(v[0])}
+                                className="mt-1"
+                            />
+                            <div className="flex justify-between mt-2 text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                                <span>{MIN_CUOTAS} cuotas</span>
+                                <span>{MAX_CUOTAS} cuotas</span>
+                            </div>
+                        </div>
+                    </>
+                )}
+
+                {modalidad === "contado" && (
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                            <div className="flex items-center gap-2">
+                                <Tag className="w-4 h-4 text-unemi-orange-primary" />
+                                <Label className="text-sm font-semibold text-unemi-blue-dark">
+                                    Aplicar descuento
+                                </Label>
+                            </div>
+                            <Switch
+                                data-testid="calc-toggle-descuento"
+                                checked={aplicarDescuento}
+                                onCheckedChange={setAplicarDescuento}
+                            />
+                        </div>
+                        {aplicarDescuento && (
+                            <div className="animate-fade-in">
+                                <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
+                                    Porcentaje
+                                </Label>
+                                <div className="flex gap-2 flex-wrap">
+                                    {DESCUENTOS.map((d) => (
+                                        <button
+                                            key={d.value}
+                                            type="button"
+                                            data-testid={`calc-descuento-${d.value}`}
+                                            onClick={() => setDescuento(d.value)}
+                                            className={
+                                                "px-4 h-10 rounded-full text-sm font-bold border transition-all " +
+                                                (descuento === d.value
+                                                    ? "bg-unemi-orange-primary text-white border-unemi-orange-primary"
+                                                    : "bg-white text-unemi-blue-primary border-slate-200 hover:border-unemi-orange-primary")
+                                            }
+                                        >
+                                            {d.label}
+                                        </button>
+                                    ))}
+                                    <div className="flex items-center gap-1 px-3 h-10 rounded-full border border-slate-200 bg-white">
+                                        <Input
+                                            data-testid="calc-descuento-custom"
+                                            type="number"
+                                            min={0}
+                                            max={100}
+                                            value={descuento}
+                                            onChange={(e) =>
+                                                setDescuento(
+                                                    Math.min(
+                                                        100,
+                                                        Math.max(0, Number(e.target.value || 0))
+                                                    )
+                                                )
+                                            }
+                                            className="h-7 w-14 border-0 bg-transparent p-0 text-center font-bold text-unemi-blue-primary tabular-nums focus-visible:ring-0"
+                                        />
+                                        <span className="text-sm font-bold text-unemi-blue-primary">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {modalidad === "diferido" ? (
+                    <div className="rounded-2xl border-2 border-unemi-orange-primary/20 bg-gradient-to-br from-orange-50 via-white to-white p-5">
+                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-orange-primary">
+                            Cuota mensual estimada
+                        </p>
+                        <p
+                            data-testid="calc-cuota-mensual"
+                            className="font-heading text-4xl md:text-5xl font-semibold text-unemi-blue-dark mt-1 tabular-nums"
+                        >
+                            {formatUSD(cuotaMensual)}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-1">
+                            durante {plazo} {plazo === 1 ? "mes" : "meses"}
+                        </p>
+                        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-orange-200/60">
+                            <div>
+                                <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                                    Saldo a financiar
+                                </p>
+                                <p
+                                    data-testid="calc-saldo"
+                                    className="font-semibold text-unemi-blue-primary tabular-nums"
+                                >
+                                    {formatUSD(saldo)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                                    Total a pagar
+                                </p>
+                                <p className="font-semibold text-unemi-blue-primary tabular-nums">
+                                    {formatUSD(valorPrograma)}
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
+                ) : (
+                    <div className="rounded-2xl border-2 border-unemi-orange-primary/20 bg-gradient-to-br from-orange-50 via-white to-white p-5">
+                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-unemi-orange-primary">
+                            Pago único de contado
+                        </p>
+                        <p
+                            data-testid="calc-total-contado"
+                            className="font-heading text-4xl md:text-5xl font-semibold text-unemi-blue-dark mt-1 tabular-nums"
+                        >
+                            {formatUSD(totalContado)}
+                        </p>
+                        {descuentoActivo > 0 ? (
+                            <p className="text-xs text-slate-500 mt-1">
+                                <span className="line-through">{formatUSD(valorPrograma)}</span>{" "}
+                                con {descuentoActivo}% de descuento
+                            </p>
+                        ) : (
+                            <p className="text-xs text-slate-500 mt-1">Sin descuento aplicado</p>
+                        )}
+                        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-orange-200/60">
+                            <div>
+                                <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                                    Ahorro
+                                </p>
+                                <p
+                                    data-testid="calc-ahorro"
+                                    className="font-semibold text-unemi-orange-primary tabular-nums"
+                                >
+                                    {formatUSD(ahorroContado)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                                    Valor original
+                                </p>
+                                <p className="font-semibold text-unemi-blue-primary tabular-nums">
+                                    {formatUSD(valorPrograma)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 <Link
                     to={selected ? `/maestria/${selected.pk}` : "/maestrias"}
