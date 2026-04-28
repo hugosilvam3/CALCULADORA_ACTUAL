@@ -58,7 +58,7 @@ export const CALCULADORA_CONFIG = {
         labelFormaPago: "Forma de pago",
         labelDiferido: "Diferido",
         labelContado: "Contado",
-        labelCuotaInicial: "Cuota inicial",
+        labelCuotaInicial: "Valor de inscripción",
         labelPlazo: "Plazo",
         labelAplicarDescuento: "Aplicar descuento",
         labelPorcentaje: "Porcentaje",
