@@ -52,7 +52,7 @@ export const CALCULADORA_CONFIG = {
         // Descuentos rápidos disponibles (en %)
         descuentosRapidos: [7, 15, 25],
         // Descuento seleccionado por defecto cuando se activa
-        descuentoDefault: 7,
+        descuentoDefault: 25,
         // ¿Permitir descuento personalizado (input numérico)?
         permitirDescuentoPersonalizado: true,
     },

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { MonitorPlay, Users, CalendarDays, ArrowUpRight } from "lucide-react";
 import { formatUSD, formatDate } from "../lib/api";
 
@@ -7,10 +6,15 @@ export default function MaestriaCard({ maestria, index = 0 }) {
     const isOnline = (maestria.modalidad || "").toUpperCase().includes("LÍNEA") ||
                      (maestria.modalidad || "").toUpperCase().includes("LINEA");
     const ModIcon = isOnline ? MonitorPlay : Users;
+    
+    // El usuario solicitó que todas las tarjetas redirijan a la página principal de maestrías
+    const unemiUrl = "https://www.unemi.edu.ec/index.php/maestrias/";
 
     return (
-        <Link
-            to={`/maestria/${maestria.pk}`}
+        <a
+            href={unemiUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             data-testid={`maestria-card-${maestria.pk}`}
             style={{ animationDelay: `${index * 60}ms` }}
             className="opacity-0 animate-fade-up bg-white border border-slate-200 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-unemi-blue-primary/10 hover:border-unemi-blue-light/40 group flex flex-col h-full"
@@ -62,6 +66,6 @@ export default function MaestriaCard({ maestria, index = 0 }) {
                     <ArrowUpRight className="w-4 h-4" />
                 </span>
             </div>
-        </Link>
+        </a>
     );
 }

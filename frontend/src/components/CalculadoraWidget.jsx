@@ -6,7 +6,6 @@ import {
     ArrowRight,
     Wallet,
     Banknote,
-    Tag,
     Sparkles,
 } from "lucide-react";
 import {
@@ -19,7 +18,6 @@ import {
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Slider } from "./ui/slider";
-import { Switch } from "./ui/switch";
 import { formatUSD } from "../lib/api";
 import { CALCULADORA_CONFIG } from "../config/calculadora.config";
 import { useCalculadora, buildPlanMessage } from "../context/CalculadoraContext";
@@ -27,10 +25,6 @@ import { useCalculadora, buildPlanMessage } from "../context/CalculadoraContext"
 const CFG = CALCULADORA_CONFIG;
 const MIN_CUOTAS = CFG.diferido.minCuotas;
 const MAX_CUOTAS = CFG.diferido.maxCuotas;
-const DESCUENTOS = CFG.contado.descuentosRapidos.map((v) => ({
-    value: v,
-    label: `${v}%`,
-}));
 
 export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) {
     // Determina modalidad inicial respetando config (si una está deshabilitada, usa la otra)
@@ -44,8 +38,6 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     const [modalidad, setModalidad] = useState(initialModalidad);
     const [cuotaInicial, setCuotaInicial] = useState(0);
     const [plazo, setPlazo] = useState(CFG.diferido.plazoDefault);
-    const [aplicarDescuento, setAplicarDescuento] = useState(false);
-    const [descuento, setDescuento] = useState(CFG.contado.descuentoDefault);
 
     const selected = useMemo(
         () => maestrias.find((m) => String(m.pk) === String(selectedPk)),
@@ -86,7 +78,8 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
         ? Math.min(100, Math.round((cuotaInicial / valorPrograma) * 100))
         : 0;
 
-    const descuentoActivo = modalidad === "contado" && aplicarDescuento ? descuento : 0;
+    // Contado: siempre aplica 25% automáticamente, sin intervención del usuario
+    const descuentoActivo = modalidad === "contado" ? CFG.contado.descuentoDefault : 0;
     const ahorroContado = valorPrograma * (descuentoActivo / 100);
     const totalContado = valorPrograma - ahorroContado;
 
@@ -299,69 +292,7 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                     </>
                 )}
 
-                {modalidad === "contado" && CFG.contado.permitirDescuento && (
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-                            <div className="flex items-center gap-2">
-                                <Tag className="w-4 h-4 text-unemi-orange-primary" />
-                                <Label className="text-sm font-semibold text-unemi-blue-dark">
-                                    {CFG.textos.labelAplicarDescuento}
-                                </Label>
-                            </div>
-                            <Switch
-                                data-testid="calc-toggle-descuento"
-                                checked={aplicarDescuento}
-                                onCheckedChange={setAplicarDescuento}
-                            />
-                        </div>
-                        {aplicarDescuento && (
-                            <div className="animate-fade-in">
-                                <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
-                                    {CFG.textos.labelPorcentaje}
-                                </Label>
-                                <div className="flex gap-2 flex-wrap">
-                                    {DESCUENTOS.map((d) => (
-                                        <button
-                                            key={d.value}
-                                            type="button"
-                                            data-testid={`calc-descuento-${d.value}`}
-                                            onClick={() => setDescuento(d.value)}
-                                            className={
-                                                "px-4 h-10 rounded-full text-sm font-bold border transition-all " +
-                                                (descuento === d.value
-                                                    ? "bg-unemi-orange-primary text-white border-unemi-orange-primary"
-                                                    : "bg-white text-unemi-blue-primary border-slate-200 hover:border-unemi-orange-primary")
-                                            }
-                                        >
-                                            {d.label}
-                                        </button>
-                                    ))}
-                                    {CFG.contado.permitirDescuentoPersonalizado && (
-                                        <div className="flex items-center gap-1 px-3 h-10 rounded-full border border-slate-200 bg-white">
-                                            <Input
-                                                data-testid="calc-descuento-custom"
-                                                type="number"
-                                                min={0}
-                                                max={100}
-                                                value={descuento}
-                                                onChange={(e) =>
-                                                    setDescuento(
-                                                        Math.min(
-                                                            100,
-                                                            Math.max(0, Number(e.target.value || 0))
-                                                        )
-                                                    )
-                                                }
-                                                className="h-7 w-14 border-0 bg-transparent p-0 text-center font-bold text-unemi-blue-primary tabular-nums focus-visible:ring-0"
-                                            />
-                                            <span className="text-sm font-bold text-unemi-blue-primary">%</span>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
+                {/* Contado: descuento del 25% aplicado automáticamente, sin UI adicional */}
 
                 {modalidad === "diferido" ? (
                     <>
@@ -455,14 +386,10 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                         >
                             {formatUSD(totalContado)}
                         </p>
-                        {descuentoActivo > 0 ? (
-                            <p className="text-xs text-slate-500 mt-1">
-                                <span className="line-through">{formatUSD(valorPrograma)}</span>{" "}
-                                con {descuentoActivo}% de descuento
-                            </p>
-                        ) : (
-                            <p className="text-xs text-slate-500 mt-1">Sin descuento aplicado</p>
-                        )}
+                        <p className="text-xs text-slate-500 mt-1">
+                            <span className="line-through">{formatUSD(valorPrograma)}</span>{" "}
+                            con {descuentoActivo}% de descuento
+                        </p>
                         <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-orange-200/60">
                             <div>
                                 <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">

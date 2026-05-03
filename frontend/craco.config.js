@@ -61,22 +61,49 @@ let webpackConfig = {
 };
 
 webpackConfig.devServer = (devServerConfig) => {
-  // Add health check endpoints if enabled
-  if (config.enableHealthCheck && setupHealthEndpoints && healthPluginInstance) {
-    const originalSetupMiddlewares = devServerConfig.setupMiddlewares;
+  const originalSetupMiddlewares = devServerConfig.setupMiddlewares;
 
-    devServerConfig.setupMiddlewares = (middlewares, devServer) => {
-      // Call original setup if exists
+  devServerConfig.setupMiddlewares = (middlewares, devServer) => {
+    // ---- Proxy UNEMI API (evita CORS) ----
+    const http = require("http");
+    const https = require("https");
+    devServer.app.get("/proxy/unemi/maestrias", (req, res) => {
+      const options = {
+        hostname: "posgrados.unemi.edu.ec",
+        path: "/api/1.0/chatbot/list_mastery_admission",
+        method: "GET",
+        headers: {
+          "Chatbot-Api-Key": "1ER3RVJDavUNyw3Nqe_tablero_2026",
+          "Accept": "application/json",
+        },
+      };
+      const proxyReq = https.request(options, (proxyRes) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.statusCode = proxyRes.statusCode;
+        proxyRes.pipe(res);
+      });
+      proxyReq.on("error", (err) => {
+        console.error("[Proxy UNEMI]", err.message);
+        res.status(500).json({ success: false, error: err.message });
+      });
+      proxyReq.end();
+    });
+
+    // Add health check endpoints if enabled
+    if (config.enableHealthCheck && setupHealthEndpoints && healthPluginInstance) {
       if (originalSetupMiddlewares) {
         middlewares = originalSetupMiddlewares(middlewares, devServer);
       }
-
-      // Setup health endpoints
       setupHealthEndpoints(devServer, healthPluginInstance);
-
       return middlewares;
-    };
-  }
+    }
+
+    if (originalSetupMiddlewares) {
+      middlewares = originalSetupMiddlewares(middlewares, devServer);
+    }
+    return middlewares;
+  };
 
   return devServerConfig;
 };

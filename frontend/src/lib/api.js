@@ -1,5 +1,8 @@
-import axios from "axios";
+﻿import axios from "axios";
 
+// ============================================================
+//  API INTERNA (backend local â€” para contacto y otros)
+// ============================================================
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
@@ -8,16 +11,60 @@ export const apiClient = axios.create({
     headers: { "Content-Type": "application/json" },
 });
 
+// ============================================================
+//  API UNEMI POSGRADOS â€” proxy local (evita CORS)
+//  En dev: peticiÃ³n va a /proxy/unemi/maestrias (craco devServer la reenvÃ­a)
+//  En prod: peticiÃ³n va a /proxy/unemi/maestrias (debe configurarse en el servidor)
+// ============================================================
+const PROXY_URL = "/proxy/unemi/maestrias";
+
+export function clasificarEscuela(nombre) {
+    const n = (nombre || "").toUpperCase();
+    if (["EDUCACI", "ENSEÃ‘ANZ", "COMUNICAC", "ESPAÃ‘OL", "PEDAGOG", "LING"].some(k => n.includes(k))) return "educacion-comunicacion";
+    if (["TECNOLOG", "INFORM", "INGENIER", "SOFTWARE", "CIBERS", "DATOS", "INTELIGENCIA ARTIFICIAL", "AGROPEC", "INDUSTR"].some(k => n.includes(k))) return "ciencias-ingenieria";
+    if (["ADMINISTRAC", "EMPRESA", "MARKETING", "FISCAL", "ADUAN", "FINANZ", "CONTAB", "AUDIT", "NEGOCIO", "MANAG", "TURIS", "GESTI", "ECONOM"].some(k => n.includes(k))) return "negocios";
+    if (["SALUD", "ENFERMER", "MEDIC", "NUTRIC", "PSIC"].some(k => n.includes(k))) return "salud";
+    if (["DERECHO", "TRABAJO SOCIAL", "JURÃD", "JURID", "PROCESAL", "PENAL", "SOCIAL"].some(k => n.includes(k))) return "derecho";
+    return "derecho";
+}
+
+/**
+ * Obtiene maestrÃ­as desde la API oficial de UNEMI (vÃ­a proxy local).
+ * Filtra solo las que tienen ofertada=true Y al menos una cohorte abierta con precio.
+ */
 export async function fetchMaestrias(escuela) {
-    const { data } = await apiClient.get("/maestrias", {
-        params: escuela ? { escuela } : {},
-    });
-    return data;
+    try {
+        const { data } = await axios.get(PROXY_URL);
+        // La API devuelve { success: true, data: [...] }
+        const todas = data?.data || [];
+
+        // Filtrar: solo ofertadas con al menos 1 cohorte abierta y con precio
+        let filtradas = todas.filter(
+            (m) =>
+                m.ofertada === true &&
+                Array.isArray(m.cohortes_inscripcion_abierta) &&
+                m.cohortes_inscripcion_abierta.length > 0 &&
+                m.cohortes_inscripcion_abierta.some((c) => c.valor_programa > 0)
+        );
+
+        if (escuela) {
+            filtradas = filtradas.filter((m) => clasificarEscuela(m.nombre_maestria) === escuela);
+        }
+
+        return { data: filtradas };
+    } catch (err) {
+        console.error("[fetchMaestrias] Error:", err.message);
+        return { data: [] };
+    }
 }
 
 export async function fetchMaestria(pk) {
-    const { data } = await apiClient.get(`/maestrias/${pk}`);
-    return data;
+    try {
+        const { data: allData } = await fetchMaestrias();
+        return (allData || []).find((m) => String(m.pk) === String(pk)) || null;
+    } catch {
+        return null;
+    }
 }
 
 export async function enviarContacto(payload) {
@@ -25,6 +72,9 @@ export async function enviarContacto(payload) {
     return data;
 }
 
+// ============================================================
+//  Utilidades de formato
+// ============================================================
 export const formatUSD = (value) =>
     new Intl.NumberFormat("es-EC", {
         style: "currency",
@@ -41,3 +91,4 @@ export const formatDate = (iso) => {
         year: "numeric",
     });
 };
+

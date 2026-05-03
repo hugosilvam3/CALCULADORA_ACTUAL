@@ -5,11 +5,13 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import HubEscuelas from "./pages/HubEscuelas";
 import EscuelaLanding from "./pages/EscuelaLanding";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
     return (
         <div className="App min-h-screen bg-white">
             <BrowserRouter>
+                <ScrollToTop />
                 <Navbar />
                 <main>
                     <Routes>

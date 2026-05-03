@@ -48,9 +48,9 @@ export default function Footer() {
                         <li><Link to="/" className="hover:text-white">Todas las escuelas</Link></li>
                         <li><Link to="/educacion" className="hover:text-white">Educación y Comunicación</Link></li>
                         <li><Link to="/ciencias" className="hover:text-white">Ciencias e Ingeniería</Link></li>
-                        <li><Link to="/administrativas" className="hover:text-white">Administrativas y Comerciales</Link></li>
-                        <li><Link to="/salud" className="hover:text-white">Salud y Servicios Sociales</Link></li>
-                        <li><Link to="/sociales" className="hover:text-white">Ciencias Sociales</Link></li>
+                        <li><Link to="/negocios" className="hover:text-white">Negocios</Link></li>
+                        <li><Link to="/salud" className="hover:text-white">Salud</Link></li>
+                        <li><Link to="/derecho" className="hover:text-white">Derecho</Link></li>
                     </ul>
                 </div>
 
@@ -68,7 +68,6 @@ export default function Footer() {
             <div className="border-t border-slate-800">
                 <div className="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500">
                     <p>© {new Date().getFullYear()} Universidad Estatal de Milagro. Todos los derechos reservados.</p>
-                    <p className="mt-2 md:mt-0">Réplica institucional con fines de prototipo</p>
                 </div>
             </div>
         </footer>
