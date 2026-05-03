@@ -117,7 +117,7 @@ export const ESCUELAS = {
 
     negocios: {
         slug: "negocios",
-        slugApi: "negocios",
+        slugApi: "administrativas",
         activa: true,
         nombreCorto: "Negocios",
         nombreCompleto: "Escuela de Negocios y Administración",
@@ -227,7 +227,7 @@ export const ESCUELAS = {
 
     derecho: {
         slug: "derecho",
-        slugApi: "derecho",
+        slugApi: "sociales",
         activa: true,
         nombreCorto: "Derecho",
         nombreCompleto: "Escuela de Derecho y Justicia",

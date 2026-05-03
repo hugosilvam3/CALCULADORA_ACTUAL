@@ -20,7 +20,7 @@ class TestMaestrias:
         body = r.json()
         assert body["success"] is True
         assert isinstance(body["data"], list)
-        assert len(body["data"]) == 8
+        assert len(body["data"]) == 12
         first = body["data"][0]
         for k in ["pk", "nombre_maestria", "modalidad", "ofertada", "cohortes_inscripcion_abierta"]:
             assert k in first
