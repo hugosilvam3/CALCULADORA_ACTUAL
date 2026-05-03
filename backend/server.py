@@ -14,6 +14,12 @@ from datetime import datetime, timezone
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -214,7 +220,7 @@ async def get_maestrias(escuela: Optional[str] = None):
         if m.get("ofertada") and m.get("cohortes_inscripcion_abierta")
     ]
     if escuela:
-        data = [m for m in data if _clasificar_escuela(m.get("nombre_maestria", "")) == escuela]
+        data = [m for m in data if (m.get("escuela") or _clasificar_escuela(m.get("nombre_maestria", ""))) == escuela]
     return {
         "success": True,
         "message": "Acción realizada correctamente.",
@@ -324,12 +330,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 
 @app.on_event("shutdown")

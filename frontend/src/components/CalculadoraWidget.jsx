@@ -38,6 +38,7 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
     const [modalidad, setModalidad] = useState(initialModalidad);
     const [cuotaInicial, setCuotaInicial] = useState(0);
     const [plazo, setPlazo] = useState(CFG.diferido.plazoDefault);
+    const [descuentoPctContado, setDescuentoPctContado] = useState(CFG.contado.descuentoDefault);
 
     const selected = useMemo(
         () => maestrias.find((m) => String(m.pk) === String(selectedPk)),
@@ -78,8 +79,7 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
         ? Math.min(100, Math.round((cuotaInicial / valorPrograma) * 100))
         : 0;
 
-    // Contado: siempre aplica 25% automáticamente, sin intervención del usuario
-    const descuentoActivo = modalidad === "contado" ? CFG.contado.descuentoDefault : 0;
+    const descuentoActivo = modalidad === "contado" && CFG.contado.permitirDescuento ? descuentoPctContado : 0;
     const ahorroContado = valorPrograma * (descuentoActivo / 100);
     const totalContado = valorPrograma - ahorroContado;
 
@@ -292,7 +292,44 @@ export default function CalculadoraWidget({ maestrias = [], variant = "hero" }) 
                     </>
                 )}
 
-                {/* Contado: descuento del 25% aplicado automáticamente, sin UI adicional */}
+                {modalidad === "contado" && CFG.contado.permitirDescuento && (
+                    <div>
+                        <Label className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-2 block">
+                            Descuento
+                        </Label>
+                        <div className="flex flex-wrap gap-2">
+                            {CFG.contado.descuentosRapidos.map((pct) => (
+                                <button
+                                    key={pct}
+                                    type="button"
+                                    onClick={() => setDescuentoPctContado(pct)}
+                                    className={
+                                        "h-9 px-4 rounded-lg text-sm font-bold border transition-all " +
+                                        (descuentoPctContado === pct
+                                            ? "bg-unemi-orange-primary text-white border-unemi-orange-primary"
+                                            : "bg-slate-50 text-slate-600 border-slate-200 hover:border-unemi-orange-primary")
+                                    }
+                                >
+                                    {pct}%
+                                </button>
+                            ))}
+                            {CFG.contado.permitirDescuentoPersonalizado && (
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={descuentoPctContado}
+                                    onChange={(e) =>
+                                        setDescuentoPctContado(
+                                            Math.min(100, Math.max(0, Number(e.target.value || 0)))
+                                        )
+                                    }
+                                    className="h-9 w-20 bg-slate-50 border-slate-200 rounded-lg text-slate-800 font-semibold tabular-nums text-sm"
+                                />
+                            )}
+                        </div>
+                    </div>
+                )}
 
                 {modalidad === "diferido" ? (
                     <>
