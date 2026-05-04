@@ -1,7 +1,6 @@
 from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
@@ -14,16 +13,14 @@ from datetime import datetime, timezone
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+_contactos_store: list = []
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
 app = FastAPI(title="UNEMI Maestrías API")
@@ -292,21 +289,15 @@ async def get_maestria(pk: int):
 
 @api_router.post("/contacto", response_model=ContactoOut)
 async def crear_contacto(payload: ContactoCreate):
-    """Recibe formulario de contacto / interés en maestría.
-    Guarda en MongoDB y opcionalmente reenvía a Google Sheets via Apps Script webhook.
-    """
     contacto = ContactoOut(**payload.model_dump())
     doc = contacto.model_dump()
-    # Copia limpia para reenvío externo (sin _id que Mongo añadirá al insert)
-    payload_externo = dict(doc)
-    await db.contactos.insert_one(doc)
+    _contactos_store.append(doc)
 
-    # Reenvío opcional a Google Sheets
     webhook_url = os.environ.get("GOOGLE_SHEETS_WEBHOOK_URL", "").strip()
     if webhook_url:
         try:
             import requests as _rq
-            _rq.post(webhook_url, json=payload_externo, timeout=8)
+            _rq.post(webhook_url, json=doc, timeout=8)
         except Exception as e:
             logger.warning(f"No se pudo reenviar contacto a Google Sheets: {e}")
 
@@ -315,8 +306,7 @@ async def crear_contacto(payload: ContactoCreate):
 
 @api_router.get("/contacto", response_model=List[ContactoOut])
 async def list_contactos():
-    items = await db.contactos.find({}, {"_id": 0}).to_list(500)
-    return items
+    return _contactos_store
 
 
 # Include the router in the main app
@@ -332,6 +322,3 @@ app.add_middleware(
 
 
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()

@@ -67,8 +67,20 @@ export async function fetchMaestria(pk) {
     }
 }
 
+const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby_8Oq6dQClYx39EPkbNNcZxWjoCpND7fbN_DZvP6pGrCXAikx0uLHdxEGxPijUBChr/exec";
+
 export async function enviarContacto(payload) {
     const { data } = await apiClient.post("/contacto", payload);
+
+    // Envío directo al Google Sheet desde el navegador
+    try {
+        await axios.post(SHEETS_WEBHOOK_URL, data, {
+            headers: { "Content-Type": "application/json" },
+        });
+    } catch (err) {
+        console.warn("[Sheets] No se pudo enviar al webhook:", err.message);
+    }
+
     return data;
 }
 
